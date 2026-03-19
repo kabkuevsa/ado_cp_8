@@ -1,0 +1,75 @@
+﻿@model ado_cp_8.ViewModels.EncryptionViewModel
+
+@{
+    ViewData["Title"] = "Шифрование";
+}
+
+<div class="container mt-4">
+    <h3>Шифрование и Дешифрование</h3>
+
+    @* Сообщение об ошибке *@
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <form asp-action="Index" method="post">
+        @Html.AntiForgeryToken()
+
+        @* Текст *@
+        <div class="mb-3">
+            <label asp-for="InputText" class="form-label">Текст</label>
+            <textarea asp-for="InputText" class="form-control" rows="3"
+                      placeholder="Введите текст"></textarea>
+        </div>
+
+        @* Алгоритм *@
+        <div class="mb-3">
+            <label asp-for="SelectedAlgorithm" class="form-label">Алгоритм</label>
+            <select asp-for="SelectedAlgorithm" class="form-select">
+                <option value="AES">AES</option>
+                <option value="RSA">RSA</option>
+            </select>
+        </div>
+
+        @* Ключ *@
+        <div class="mb-3">
+            <label asp-for="EncryptionKey" class="form-label">Ключ (необязательно)</label>
+            <textarea asp-for="EncryptionKey" class="form-control" rows="2"
+                      placeholder="Оставьте пустым для автогенерации"></textarea>
+        </div>
+
+        @* Режим *@
+        <div class="mb-3 form-check">
+            <input asp-for="IsDecryptMode" class="form-check-input" type="checkbox">
+            <label asp-for="IsDecryptMode" class="form-check-label">
+                Дешифровать (вместо шифрования)
+            </label>
+        </div>
+
+        @* Кнопка *@
+        <button type="submit" class="btn btn-primary">
+            Выполнить
+        </button>
+    </form>
+
+    @* Результат *@
+    @if (!string.IsNullOrEmpty(Model.ResultText))
+    {
+        <div class="mt-4">
+            <label class="form-label">Результат:</label>
+            <textarea class="form-control" rows="3" readonly>@Model.ResultText</textarea>
+        </div>
+    }
+
+    @* Показываем сгенерированный ключ *@
+    @if (!string.IsNullOrEmpty(Model.EncryptionKey) && !string.IsNullOrEmpty(Model.ResultText))
+    {
+        <div class="mt-3 alert alert-info">
+            <strong>Сохраните ключ для дешифрования:</strong>
+            <textarea class="form-control mt-2" rows="2" readonly>@Model.EncryptionKey</textarea>
+        </div>
+    }
+</div>
